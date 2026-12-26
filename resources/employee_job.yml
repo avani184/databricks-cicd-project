@@ -1,0 +1,11 @@
+resources:
+  jobs:
+    employee_etl_job:
+      name: employee-etl-job
+
+      tasks:
+        - task_key: process_employees
+          spark_python_task:
+            python_file: ../src/employee_etl.py
+
+          existing_cluster_id: ${var.cluster_id}
