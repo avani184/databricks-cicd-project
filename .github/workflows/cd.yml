@@ -1,43 +1,52 @@
 name: Databricks CD Pipeline
 
 on:
-  workflow_dispatch:
+  workflow_run:
+    workflows:
+      - Databricks CI Pipeline
+    types:
+      - completed
+    branches:
+      - main
 
 permissions:
   contents: read
 
 jobs:
   deploy-dev:
-    name: Deploy to DEV
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     environment: dev
 
     steps:
-      - name: Checkout repository
+      - name: Checkout validated commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Simulate DEV deployment
         env:
           STAGE: ${{ vars.DEPLOYMENT_STAGE }}
         run: |
-          echo "Deploying Employee ETL project"
+          echo "Deploying validated commit"
           echo "Environment: $STAGE"
-          echo "DEV deployment completed successfully"
+          echo "DEV deployment successful"
 
   deploy-prod:
-    name: Deploy to PROD
     needs: deploy-dev
     runs-on: ubuntu-latest
     environment: prod
 
     steps:
-      - name: Checkout repository
+      - name: Checkout validated commit
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Simulate PROD deployment
         env:
           STAGE: ${{ vars.DEPLOYMENT_STAGE }}
         run: |
-          echo "Deploying Employee ETL project"
+          echo "Deploying validated commit"
           echo "Environment: $STAGE"
-          echo "PROD deployment completed successfully"
+          echo "PROD deployment successful"
