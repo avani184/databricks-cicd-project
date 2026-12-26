@@ -1,7 +1,4 @@
-from src.employee_etl import (
-    validate_employee_ids,
-    remove_duplicates
-)
+from src.employee_etl import remove_duplicates, validate_employee_ids
 
 
 def test_validation():
